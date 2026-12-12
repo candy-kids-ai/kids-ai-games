@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>红蓝 2v2 原创手绘大乱斗 · 四小画家超级英雄对战</title>
+  <style>
+    :root {
+      --blue: #29b6f6;
+      --blue-dark: #0277bd;
+      --blue-glow: rgba(41, 182, 246, 0.45);
+      --red: #ff5252;
+      --red-dark: #c62828;
+      --red-glow: rgba(255, 82, 82, 0.45);
+      --pink: #f06292;
+      --gold: #ffd54f;
+      --green: #66bb6a;
+      --bg-dark: #0f172a;
+      --panel: rgba(255, 255, 255, 0.94);
+      --text: #1e293b;
+    }
+
+    * { box-sizing: border-box; user-select: none; }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 18% 20%, rgba(41, 182, 246, 0.28), transparent 42%),
+        radial-gradient(circle at 82% 20%, rgba(255, 82, 82, 0.28), transparent 42%),
+        linear-gradient(135deg, #0b132b 0%, #1c2541 50%, #2a1832 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding: 12px 14px 28px;
+    }
+
+    .wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* 顶部控制条 */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(10px);
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      border-radius: 18px;
+      padding: 10px 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #4fc3f7, #ffd54f, #ff8a80);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .top-btns {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      border: 1.5px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.1);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .mode-btn:hover { background: rgba(255, 255, 255, 0.22); transform: translateY(-1px); }
+    .mode-btn.active {
+      background: linear-gradient(135deg, #ffb74d, #ff7043);
+      border-color: #ffe082;
+      box-shadow: 0 4px 14px rgba(255, 112, 67, 0.45);
+    }
+    .mode-btn.boss-btn {
+      background: linear-gradient(135deg, #7e57c2, #ec407a);
+      border-color: #f48fb1;
+    }
+
+    /* 回合与5秒毒花粉提示横幅 */
+    .banner {
+      text-align: center;
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-size: 18px;
+      font-weight: 900;
+      margin-bottom: 12px;
+      transition: all 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.28);
+    }
+    .banner.turn-blue {
+      background: linear-gradient(90deg, rgba(2, 119, 189, 0.9), rgba(41, 182, 246, 0.85));
+      border: 2px solid #81d4fa;
+    }
+    .banner.turn-red {
+      background: linear-gradient(90deg, rgba(198, 40, 40, 0.9), rgba(240, 98, 146, 0.88));
+      border: 2px solid #ffab91;
+    }
+    .banner.turn-poison {
+      background: linear-gradient(90deg, #8e24aa, #ec407a, #ab47bc);
+      border: 2px solid #f8bbd0;
+      animation: pulseGlow 0.9s infinite alternate;
+    }
+    .banner.turn-boss {
+      background: linear-gradient(90deg, #311b92, #6a1b9a, #ad1457);
+      border: 2px solid #ce93d8;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 12px rgba(236, 64, 122, 0.5); }
+      to { box-shadow: 0 0 28px rgba(244, 143, 177, 0.95); }
+    }
+
+    /* 5秒真实倒计时条 */
+    .stun-bar-wrap {
+      display: none;
+      align-items: center;
+      gap: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 14px;
+    }
+    .stun-bar-wrap.show { display: inline-flex; }
+    .stun-track {
+      width: 120px;
+      height: 10px;
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .stun-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ffd54f, #f48fb1);
+      transition: width 0.1s linear;
+    }
+
+    /* 核心三栏战场 */
+    .arena-grid {
+      display: grid;
+      grid-template-columns: 310px 1fr 310px;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .team-panel {
+      background: rgba(15, 23, 42, 0.78);
+      border-radius: 22px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      position: relative;
+      transition: transform 0.2s, box-shadow 0.3s, opacity 0.3s;
+    }
+
+    .team-panel.blue {
+      border: 2.5px solid rgba(41, 182, 246, 0.7);
+      box-shadow: 0 0 24px rgba(41, 182, 246, 0.18);
+    }
+    .team-panel.blue.active-turn {
+      box-shadow: 0 0 34px rgba(41, 182, 246, 0.65);
+      border-color: #81d4fa;
+    }
+
+    .team-panel.red {
+      border: 2.5px solid rgba(255, 82, 82, 0.7);
+      box-shadow: 0 0 24px rgba(255, 82, 82, 0.18);
+    }
+    .team-panel.red.active-turn {
+      box-shadow: 0 0 34px rgba(255, 82, 82, 0.65);
+      border-color: #ffab91;
+    }
+
+    .team-panel.stunned {
+      border-color: #f06292 !important;
+      box-shadow: 0 0 35px rgba(240, 98, 146, 0.8) !important;
+    }
+
+    .team-panel.shake {
+      animation: panelShake 0.42s ease;
+    }
+    @keyframes panelShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-1deg); }
+      45% { transform: translateX(8px) rotate(1deg); }
+      70% { transform: translateX(-5px); }
+    }
+
+    /* 毒花粉遮罩层 */
+    .poison-overlay {
+      display: none;
+      position: absolute;
+      inset: 0;
+      border-radius: 20px;
+      background: rgba(142, 36, 170, 0.55);
+      backdrop-filter: blur(2px);
+      z-index: 10;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      pointer-events: all;
+    }
+    .poison-overlay.show { display: flex; }
+    .poison-timer-big {
+      font-size: 46px;
+      font-weight: 900;
+      color: #ffd54f;
+      text-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+      margin: 4px 0;
+    }
+
+    /* 战队头部与血条 */
+    .team-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .team-name {
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .team-name.blue { color: #4fc3f7; }
+    .team-name.red { color: #ff8a80; }
+
+    .hp-box {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+    .hp-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 800;
+      margin-bottom: 5px;
+    }
+    .hp-track {
+      height: 16px;
+      background: rgba(0, 0, 0, 0.45);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+    }
+    .hp-fill {
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .hp-fill.blue { background: linear-gradient(90deg, #0288d1, #4fc3f7, #80deea); }
+    .hp-fill.red { background: linear-gradient(90deg, #d32f2f, #ff5252, #ff8a65); }
+    .hp-fill.boss { background: linear-gradient(90deg, #6a1b9a, #ab47bc, #f06292); }
+
+    /* 状态徽章 */
+    .buff-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      min-height: 24px;
+    }
+    .buff {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+    .buff.shield { background: rgba(41, 182, 246, 0.35); color: #b3e5fc; border-color: #4fc3f7; }
+    .buff.speed { background: rgba(255, 167, 38, 0.35); color: #ffe082; border-color: #ffb74d; }
+    .buff.trap { background: rgba(0, 229, 255, 0.25); color: #84ffff; border-color: #18ffff; }
+    .buff.rain { background: rgba(102, 187, 106, 0.35); color: #c8e6c9; border-color: #81c784; }
+
+    /* 原画双卡展示 */
+    .cards-pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .art-card {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 6px;
+      text-align: center;
+      border: 1.5px solid rgba(255, 255, 255, 0.16);
+      cursor: pointer;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .art-card:hover { transform: scale(1.04); border-color: #ffd54f; }
+    .art-card img {
+      width: 100%;
+      height: 112px;
+      object-fit: cover;
+      border-radius: 10px;
+      display: block;
+      background: #fff;
+    }
+    .art-card .art-title {
+      margin-top: 5px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #f8fafc;
+    }
+    .art-card .art-sub {
+      font-size: 10px;
+      color: #cbd5e1;
+    }
+
+    /* 技能按钮 */
+    .skills {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .skill-btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      color: #fff;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .skill-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.08);
+    }
+    .skill-btn:active:not(:disabled) { transform: scale(0.97); }
+    .skill-btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+      filter: grayscale(0.35);
+    }
+
+    .skill-btn.b1 { background: linear-gradient(135deg, #fb8c00, #ff5722); box-shadow: 0 4px 12px rgba(255, 87, 34, 0.35); }
+    .skill-btn.b2 { background: linear-gradient(135deg, #0288d1, #26c6da); box-shadow: 0 4px 12px rgba(38, 198, 218, 0.35); }
+    .skill-btn.b3 { background: linear-gradient(135deg, #1565c0, #42a5f5); box-shadow: 0 4px 12px rgba(66, 165, 245, 0.35); }
+    .skill-btn.b4 { background: linear-gradient(135deg, #00838f, #00acc1); box-shadow: 0 4px 12px rgba(0, 172, 193, 0.35); }
+
+    .skill-btn.r1 { background: linear-gradient(135deg, #d81b60, #ab47bc); box-shadow: 0 4px 14px rgba(216, 27, 96, 0.45); }
+    .skill-btn.r2 { background: linear-gradient(135deg, #e53935, #ff7043); box-shadow: 0 4px 14px rgba(229, 57, 53, 0.45); border: 2px solid #ffeb3b; }
+    .skill-btn.r3 { background: linear-gradient(135deg, #6a1b9a, #5c6bc0); box-shadow: 0 4px 12px rgba(92, 107, 192, 0.35); }
+    .skill-btn.r4 { background: linear-gradient(135deg, #2e7d32, #66bb6a); box-shadow: 0 4px 12px rgba(102, 187, 106, 0.35); }
+
+    .sk-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      font-weight: 900;
+    }
+    .sk-tag {
+      font-size: 11px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .sk-desc {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.9);
+      line-height: 1.35;
+    }
+
+    /* 中央大舞台 */
+    .stage-panel {
+      background: rgba(10, 16, 34, 0.82);
+      border: 2px solid rgba(255, 255, 255, 0.18);
+      border-radius: 22px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .boss-bar {
+      display: none;
+      background: linear-gradient(135deg, rgba(74, 20, 140, 0.8), rgba(136, 14, 79, 0.75));
+      border: 2px solid #ce93d8;
+      border-radius: 16px;
+      padding: 10px 12px;
+      gap: 12px;
+      align-items: center;
+    }
+    .boss-bar.show { display: flex; }
+    .boss-avatar {
+      width: 66px;
+      height: 66px;
+      border-radius: 14px;
+      object-fit: cover;
+      border: 2px solid #ffd54f;
+      flex-shrink: 0;
+    }
+
+    .canvas-box {
+      position: relative;
+      width: 100%;
+      height: 370px;
+      border-radius: 16px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 20% 50%, rgba(2, 136, 209, 0.28), transparent 45%),
+        radial-gradient(circle at 80% 50%, rgba(239, 83, 80, 0.28), transparent 45%),
+        linear-gradient(180deg, #111936 0%, #1d2b4f 62%, #243342 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.15);
+    }
+
+    #fxCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .float-text-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .float-dmg {
+      position: absolute;
+      font-size: 28px;
+      font-weight: 900;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.85);
+      animation: floatUp 1.35s ease-out forwards;
+      white-space: nowrap;
+    }
+    @keyframes floatUp {
+      0% { opacity: 0; transform: translate(-50%, 10px) scale(0.7); }
+      20% { opacity: 1; transform: translate(-50%, -12px) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -72px) scale(0.95); }
+    }
+
+    /* 实时解说日志 */
+    .log-box {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 14px;
+      padding: 10px 12px;
+      height: 132px;
+      overflow-y: auto;
+      font-size: 13px;
+      line-height: 1.55;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .log-item {
+      padding: 3px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+    .log-item:first-child { color: #ffd54f; font-weight: 800; font-size: 14px; }
+
+    /* 弹窗（查看大图 & 颁奖盛典） */
+    .modal-mask {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(5, 10, 24, 0.82);
+      backdrop-filter: blur(6px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-mask.show { display: flex; }
+
+    .modal-card {
+      background: linear-gradient(135deg, #1e293b, #0f172a);
+      border: 2.5px solid #ffd54f;
+      border-radius: 24px;
+      max-width: 660px;
+      width: 100%;
+      padding: 24px 20px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+      max-height: 92vh;
+      overflow-y: auto;
+    }
+
+    .award-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 16px 0;
+      text-align: left;
+    }
+    .award-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1.5px solid rgba(255, 213, 79, 0.4);
+      border-radius: 14px;
+      padding: 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+    }
+    .award-item img {
+      width: 56px;
+      height: 56px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: #fff;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 980px) {
+      .arena-grid { grid-template-columns: 1fr; }
+      .canvas-box { height: 280px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- 顶部栏 -->
+    <div class="topbar">
+      <div class="title">⚔️ 红蓝 2v2 原创手绘大乱斗 · 四小画家竞技场</div>
+      <div class="top-btns">
+        <button class="mode-btn active" id="btnModePvp" onclick="initGame('pvp')">⚔️ 红蓝 2v2 对决</button>
+        <button class="mode-btn boss-btn" id="btnModeBoss" onclick="initGame('boss')">🐉 4人联手打白龙Boss</button>
+        <button class="mode-btn" id="btnSound" onclick="toggleSound()">🔊 音效：开</button>
+        <button class="mode-btn" onclick="initGame(gameMode)">🔄 重新开局</button>
+      </div>
+    </div>
+
+    <!-- 当前回合横幅 -->
+    <div class="banner turn-blue" id="turnBanner">
+      <span id="bannerText">💙 蓝队先手！请哪吒或基地小画家点击出招！</span>
+      <div class="stun-bar-wrap" id="stunBarWrap">
+        <span>🌸 花粉定身倒计时：</span>
+        <div class="stun-track"><div class="stun-fill" id="stunFill"></div></div>
+        <strong id="stunSec">5.0s</strong>
+      </div>
+    </div>
+
+    <!-- 三栏核心战场 -->
+    <div class="arena-grid">
+      <!-- 蓝队面板 -->
+      <div class="team-panel blue active-turn" id="bluePanel">
+        <div class="poison-overlay" id="bluePoisonOverlay">
+          <div style="font-size:36px;">🌸😵‍💫🌸</div>
+          <div style="font-size:18px;font-weight:900;color:#fce4ec;">中了花灵的迷幻毒花粉！</div>
+          <div class="poison-timer-big" id="bluePoisonClock">5.0s</div>
+          <div style="font-size:13px;color:#fff;">5秒内暂时失去攻击能力，快看红队出招！</div>
+        </div>
+
+        <div class="team-head">
+          <div class="team-name blue">💙 蓝队 · 极速科技战队</div>
+          <span style="font-size:12px;color:#94a3b8;">点图可放大</span>
+        </div>
+
+        <div class="hp-box">
+          <div class="hp-label">
+            <span>🛡️ 蓝队总生命值</span>
+            <span id="blueHpText">150 / 150</span>
+          </div>
+          <div class="hp-track"><div class="hp-fill blue" id="blueHpBar"></div></div>
+        </div>
+
+        <div class="buff-row" id="blueBuffs"></div>
+
+        <div class="cards-pair">
+          <div class="art-card" onclick="previewArt('./img/b_base.jpg','蓝队基地：锯齿激光陷阱堡垒','谁要是进去了，就会掉进陷阱里，再被高能激光连续扫射！')">
+            <img src="./img/b_base.jpg" alt="蓝队基地" />
+            <div class="art-title">🛡️ 激光陷阱基地</div>
+            <div class="art-sub">陷阱 + 蓝色激光</div>
+          </div>
+          <div class="art-card" onclick="previewArt('./img/b_hero.jpg','蓝队英雄：风火轮剑盾哪吒','宝剑刺向对方、大盾抵挡攻击、脚踩风火轮加速让出剑更快！')">
+            <img src="./img/b_hero.jpg" alt="蓝队哪吒" />
+            <div class="art-title">⚡ 风火轮哪吒</div>
+            <div class="art-sub">加速 + 宝剑 + 盾牌</div>
+          </div>
+        </div>
+
+        <div class="skills">
+          <button class="skill-btn b1" id="bSkillSpeed" onclick="castSkill('blue','speed')">
+            <div class="sk-top"><span>🔥 风火轮极速加速</span><span class="sk-tag">哪吒 · 连击</span></div>
+            <div class="sk-desc">移速飙升！下次宝剑伤害暴涨，并且立刻再出 1 招！</div>
+          </button>
+          <button class="skill-btn b2" id="bSkillSword" onclick="castSkill('blue','sword')">
+            <div class="sk-top"><span>🗡️ 疾风宝剑突刺</span><span class="sk-tag">哪吒 · 强攻</span></div>
+            <div class="sk-desc">高速挥剑刺击对手（配合风火轮触发超快连刺暴击！）</div>
+          </button>
+          <button class="skill-btn b3" id="bSkillShield" onclick="castSkill('blue','shield')">
+            <div class="sk-top"><span>🛡️ 菱形能量大盾</span><span class="sk-tag">哪吒 · 防御</span></div>
+            <div class="sk-desc">抵挡下次 70% 伤害，还能直接挡住花灵的 5 秒毒花粉！</div>
+          </button>
+          <button class="skill-btn b4" id="bSkillLaser" onclick="castSkill('blue','laser')">
+            <div class="sk-top"><span>⚡ 陷阱深坑 + 激光阵</span><span class="sk-tag">基地 · 机关</span></div>
+            <div class="sk-desc">发射蓝光激光并设下陷阱！红队战车闯入将触发双倍暴击！</div>
+          </button>
+        </div>
+      </div>
+
+      <!-- 中央动态特效竞技场 -->
+      <div class="stage-panel">
+        <!-- 隐藏Boss血条（合作模式显示） -->
+        <div class="boss-bar" id="bossBar">
+          <img class="boss-avatar" src="./img/dragon.jpg" alt="强化白龙Boss" onerror="this.style.display='none'" />
+          <div style="flex:1;">
+            <div class="hp-label" style="margin-bottom:4px;">
+              <span style="color:#ffd54f;">🐉 终极隐藏Boss：强化觉醒大白龙</span>
+              <span id="bossHpText">260 / 260</span>
+            </div>
+            <div class="hp-track"><div class="hp-fill boss" id="bossHpBar"></div></div>
+            <div style="font-size:11px;color:#f3e5f5;margin-top:4px;" id="bossStatusText">红蓝4位小画家联手出招，打败从第2集逃跑的强化白龙！</div>
+          </div>
+        </div>
+
+        <div class="canvas-box">
+          <canvas id="fxCanvas"></canvas>
+          <div class="float-text-layer" id="floatLayer"></div>
+        </div>
+
+        <div class="log-box" id="logBox"></div>
+      </div>
+
+      <!-- 红队面板 -->
+      <div class="team-panel red" id="redPanel">
+        <div class="team-head">
+          <div class="team-name red">❤️ 红队 · 魔法花海战队</div>
+          <span style="font-size:12px;color:#94a3b8;">点图可放大</span>
+        </div>
+
+        <div class="hp-box">
+          <div class="hp-label">
+            <span>🚀 红队总生命值</span>
+            <span id="redHpText">150 / 150</span>
+          </div>
+          <div class="hp-track"><div class="hp-fill red" id="redHpBar"></div></div>
+        </div>
+
+        <div class="buff-row" id="redBuffs"></div>
+
+        <div class="cards-pair">
+          <div class="art-card" onclick="previewArt('./img/r_base.jpg','红队基地：太阳雨魔法火箭堡垒','里面有家具、楼上跳舞楼下吃饭！带一键发射导弹按钮、法师操控战车和太阳雨！')">
+            <img src="./img/r_base.jpg" alt="红队火箭" />
+            <div class="art-title">🚀 太阳雨火箭</div>
+            <div class="art-sub">导弹按钮 + 魔法车</div>
+          </div>
+          <div class="art-card" onclick="previewArt('./img/r_hero.jpg','红队英雄：古风花灵少女','挥动花瓣水袖释放有毒魔法花粉，让对手5秒内失去攻击能力！')">
+            <img src="./img/r_hero.jpg" alt="红队花灵" />
+            <div class="art-title">🌸 古风花灵</div>
+            <div class="art-sub">5秒毒花粉定身</div>
+          </div>
+        </div>
+
+        <div class="skills">
+          <button class="skill-btn r1" id="rSkillPollen" onclick="castSkill('red','pollen')">
+            <div class="sk-top"><span>🌸 5秒迷幻毒花粉</span><span class="sk-tag" id="pollenCdTag">花灵 · 控场</span></div>
+            <div class="sk-desc">释放漫天毒花粉！让对手 5 秒内无法攻击，红队免费再打 1 招！</div>
+          </button>
+          <button class="skill-btn r2" id="rSkillMissile" onclick="castSkill('red','missile')">
+            <div class="sk-top"><span>🔴 按下按钮·发射导弹！</span><span class="sk-tag">火箭 · 必杀</span></div>
+            <div class="sk-desc">一按发射大按钮，火箭齐射 4 枚红火导弹轰炸对手！</div>
+          </button>
+          <button class="skill-btn r3" id="rSkillCar" onclick="castSkill('red','car')">
+            <div class="sk-top"><span>🚗 法师操控魔法战车</span><span class="sk-tag">火箭 · 破盾</span></div>
+            <div class="sk-desc">法师远程控车冲撞！专破蓝队菱形大盾（小心别掉进陷阱哦！）</div>
+          </button>
+          <button class="skill-btn r4" id="rSkillParty" onclick="castSkill('red','party')">
+            <div class="sk-top"><span>☀️🌧️ 太阳雨跳舞回血</span><span class="sk-tag">火箭 · 补血</span></div>
+            <div class="sk-desc">楼上跳舞 + 楼下吃饭 + 太阳雨奇观！全队恢复 +26 点血量！</div>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗：查看原画 / 颁奖盛典 -->
+  <div class="modal-mask" id="modalMask" onclick="closeModal(event)">
+    <div class="modal-card" id="modalCard" onclick="event.stopPropagation()"></div>
+  </div>
+
+  <script>
+    // ====== 1. 音效引擎（纯前端合成，无需外部文件） ======
+    let soundOn = true;
+    let actx = null;
+    function getCtx() {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    }
+
+    function playSound(type) {
+      if (!soundOn) return;
+      try {
+        const ctx = getCtx();
+        const now = ctx.currentTime;
+        const beep = (freq, endFreq, dur, wave = 'triangle', vol = 0.16, delay = 0) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = wave;
+          osc.frequency.setValueAtTime(freq, now + delay);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + delay + dur);
+          gain.gain.setValueAtTime(vol, now + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + delay);
+          osc.stop(now + delay + dur);
+        };
+
+        if (type === 'laser') {
+          beep(1200, 260, 0.22, 'sawtooth', 0.14, 0);
+          beep(1400, 320, 0.22, 'sawtooth', 0.12, 0.12);
+        } else if (type === 'sword') {
+          beep(880, 220, 0.15, 'triangle', 0.18, 0);
+          beep(1120, 340, 0.16, 'triangle', 0.16, 0.09);
+        } else if (type === 'speed') {
+          beep(320, 960, 0.35, 'sawtooth', 0.14, 0);
+          beep(480, 1200, 0.3, 'triangle', 0.14, 0.12);
+        } else if (type === 'shield') {
+          beep(520, 780, 0.28, 'sine', 0.18, 0);
+          beep(780, 1040, 0.3, 'sine', 0.14, 0.1);
+        } else if (type === 'pollen') {
+          [660, 784, 987, 1174, 880].forEach((f, i) => beep(f, f * 1.05, 0.22, 'sine', 0.12, i * 0.07));
+        } else if (type === 'missile') {
+          beep(500, 110, 0.32, 'sawtooth', 0.16, 0);
+          beep(180, 55, 0.38, 'square', 0.16, 0.25);
+        } else if (type === 'car') {
+          beep(180, 420, 0.28, 'sawtooth', 0.14, 0);
+          beep(420, 240, 0.22, 'sawtooth', 0.14, 0.25);
+        } else if (type === 'heal') {
+          [523, 659, 784, 1046].forEach((f, i) => beep(f, f, 0.24, 'sine', 0.14, i * 0.08));
+        } else if (type === 'roar') {
+          beep(190, 70, 0.55, 'sawtooth', 0.2, 0);
+        } else if (type === 'win') {
+          [523, 659, 784, 1046, 784, 1046].forEach((f, i) => beep(f, f, 0.26, 'triangle', 0.16, i * 0.12));
+        }
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundOn = !soundOn;
+      document.getElementById('btnSound').textContent = soundOn ? '🔊 音效：开' : '🔇 音效：关';
+    }
+
+    // ====== 2. 画布加载 4 张原画 + 白龙Boss 渲染炫酷动态特效 ======
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    const imgs = {};
+    const imgPaths = {
+      bBase: './img/b_base.jpg',
+      bHero: './img/b_hero.jpg',
+      rBase: './img/r_base.jpg',
+      rHero: './img/r_hero.jpg',
+      boss: './img/dragon.jpg'
+    };
+    Object.entries(imgPaths).forEach(([k, src]) => {
+      const im = new Image();
+      im.src = src;
+      imgs[k] = im;
+    });
+
+    let particles = [];
+    let beams = [];
+    let projectiles = [];
+    let animTime = 0;
+    let screenFlash = null;
+    let heroDash = { blue: 0, red: 0, boss: 0 };
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(360, Math.floor(rect.width));
+      canvas.height = Math.max(260, Math.floor(rect.height));
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    function spawnParticles(x, y, color, count = 26, speed = 4, shape = 'circle') {
+      for (let i = 0; i < count; i++) {
+        const ang = Math.random() * Math.PI * 2;
+        const spd = 1 + Math.random() * speed;
+        particles.push({
+          x, y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 0.6,
+          r: 3 + Math.random() * 5,
+          color,
+          life: 1,
+          decay: 0.015 + Math.random() * 0.02,
+          shape
+        });
+      }
+    }
+
+    function spawnFloatingText(text, side, color = '#ffd54f') {
+      const layer = document.getElementById('floatLayer');
+      const el = document.createElement('div');
+      el.className = 'float-dmg';
+      el.style.color = color;
+      el.textContent = text;
+      const leftPct = side === 'blue' ? 24 : side === 'red' ? 76 : 50;
+      el.style.left = `${leftPct + (Math.random() - 0.5) * 8}%`;
+      el.style.top = `${38 + (Math.random() - 0.5) * 14}%`;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 1400);
+    }
+
+    function drawRoundImage(img, x, y, w, h, borderColor, glowColor, label) {
+      ctx.save();
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = 16;
+      ctx.beginPath();
+      const r = 14;
+      ctx.roundRect(x, y, w, h, r);
+      ctx.fillStyle = '#fff';
+      ctx.fill();
+      ctx.clip();
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.drawImage(img, x, y, w, h);
+      }
+      ctx.restore();
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, 14);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = borderColor;
+      ctx.stroke();
+
+      // 底部小铭牌
+      ctx.fillStyle = 'rgba(15,23,42,0.78)';
+      ctx.beginPath();
+      ctx.roundRect(x + 4, y + h - 22, w - 8, 19, 8);
+      ctx.fill();
+      ctx.fillStyle = '#fff';
+      ctx.font = 'bold 11px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(label, x + w / 2, y + h - 9);
+      ctx.restore();
+    }
+
+    function renderLoop() {
+      animTime += 0.03;
+      const W = canvas.width;
+      const H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // 背景网格地平线
+      ctx.save();
+      ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < W; x += 36) {
+        ctx.beginPath(); ctx.moveTo(x, H * 0.55); ctx.lineTo(x, H); ctx.stroke();
+      }
+      for (let y = H * 0.55; y < H; y += 26) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 太阳雨特效（红队基地头顶！）
+      ctx.save();
+      const sunX = W * 0.86, sunY = 44;
+      ctx.fillStyle = '#ffd54f';
+      ctx.shadowColor = '#ffb300';
+      ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(sunX, sunY, 18, 0, Math.PI * 2); ctx.fill();
+      ctx.shadowBlur = 0;
+      // 太阳笑脸
+      ctx.fillStyle = '#5d4037';
+      ctx.beginPath(); ctx.arc(sunX - 5, sunY - 2, 2, 0, Math.PI * 2); ctx.arc(sunX + 5, sunY - 2, 2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(sunX, sunY + 1, 6, 0.2, Math.PI - 0.2); ctx.strokeStyle = '#5d4037'; ctx.lineWidth = 1.6; ctx.stroke();
+      // 细雨丝
+      ctx.strokeStyle = 'rgba(179, 229, 252, 0.35)';
+      ctx.lineWidth = 1.5;
+      for (let i = 0; i < 14; i++) {
+        const rx = W * 0.62 + (i * 22) % (W * 0.34);
+        const ry = ((animTime * 90 + i * 37) % (H * 0.55)) + 50;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx - 4, ry + 14); ctx.stroke();
+      }
+      ctx.restore();
+
+      // 计算角色位置（轻盈呼吸浮动）
+      const bob1 = Math.sin(animTime * 2) * 5;
+      const bob2 = Math.cos(animTime * 2.2) * 5;
+      heroDash.blue *= 0.88;
+      heroDash.red *= 0.88;
+      heroDash.boss *= 0.88;
+
+      if (gameMode === 'pvp') {
+        // 蓝队在左
+        const bx1 = W * 0.04, by1 = H * 0.50;
+        const bx2 = W * 0.21 + heroDash.blue, by2 = H * 0.24 + bob1;
+        drawRoundImage(imgs.bBase, bx1, by1, 96, 108, '#4fc3f7', 'rgba(41,182,246,0.7)', '蓝队激光基地');
+        drawRoundImage(imgs.bHero, bx2, by2, 102, 118, '#81d4fa', 'rgba(255,167,38,0.8)', '风火轮哪吒');
+
+        // 蓝队护盾光环
+        if (state.blue.shield) {
+          ctx.save();
+          ctx.strokeStyle = '#4fc3f7';
+          ctx.lineWidth = 4;
+          ctx.fillStyle = 'rgba(41, 182, 246, 0.16)';
+          ctx.beginPath();
+          ctx.arc(bx2 + 51, by2 + 59, 72 + Math.sin(animTime * 4) * 3, 0, Math.PI * 2);
+          ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+        // 蓝队陷阱标识
+        if (state.blue.trap) {
+          ctx.save();
+          ctx.strokeStyle = '#18ffff';
+          ctx.setLineDash([6, 4]);
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(W * 0.34, H * 0.72, 68, 30);
+          ctx.fillStyle = '#84ffff';
+          ctx.font = 'bold 12px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('⚠️陷阱启动', W * 0.34 + 34, H * 0.72 + 19);
+          ctx.restore();
+        }
+        // 蓝队风火轮光效
+        if (state.blue.speedBuff) {
+          spawnParticles(bx2 + 50, by2 + 112, '#ff9800', 2, 1.8);
+        }
+
+        // 红队在右
+        const rx1 = W - 104 - W * 0.04, ry1 = H * 0.48;
+        const rx2 = W - 102 - W * 0.21 - heroDash.red, ry2 = H * 0.24 + bob2;
+        drawRoundImage(imgs.rBase, rx1, ry1, 100, 114, '#ff8a80', 'rgba(255,82,82,0.7)', '太阳雨火箭');
+        drawRoundImage(imgs.rHero, rx2, ry2, 102, 118, '#f48fb1', 'rgba(240,98,146,0.85)', '古风花灵');
+
+        // 中间 VS 闪电徽章
+        ctx.save();
+        ctx.font = '900 28px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#ffd54f';
+        ctx.shadowColor = '#ff5722';
+        ctx.shadowBlur = 14;
+        ctx.fillText('VS', W / 2, H * 0.16);
+        ctx.restore();
+      } else {
+        // 合作打大白龙 Boss 模式：4位小画家在左侧和下方集结，大白龙Boss盘踞右侧！
+        drawRoundImage(imgs.bBase, W * 0.04, H * 0.56, 84, 94, '#4fc3f7', 'rgba(41,182,246,0.7)', '激光基地');
+        drawRoundImage(imgs.bHero, W * 0.07 + heroDash.blue, H * 0.16 + bob1, 90, 104, '#81d4fa', 'rgba(255,167,38,0.8)', '哪吒');
+        drawRoundImage(imgs.rBase, W * 0.25, H * 0.58, 84, 94, '#ff8a80', 'rgba(255,82,82,0.7)', '火箭堡垒');
+        drawRoundImage(imgs.rHero, W * 0.28 + heroDash.red, H * 0.18 + bob2, 90, 104, '#f48fb1', 'rgba(240,98,146,0.85)', '花灵');
+
+        const bossX = W - 180 - heroDash.boss, bossY = H * 0.16 + Math.sin(animTime * 1.8) * 8;
+        drawRoundImage(imgs.boss, bossX, bossY, 152, 224, '#e040fb', 'rgba(224,64,251,0.85)', '🐉 强化大白龙');
+      }
+
+      // 绘制光束（激光 / 剑气 / 花粉波）
+      beams = beams.filter(b => b.life > 0);
+      beams.forEach(b => {
+        ctx.save();
+        ctx.globalAlpha = b.life;
+        ctx.strokeStyle = b.color;
+        ctx.shadowColor = b.color;
+        ctx.shadowBlur = 20;
+        ctx.lineWidth = b.width * b.life;
+        ctx.beginPath();
+        ctx.moveTo(b.x1, b.y1);
+        ctx.lineTo(b.x2, b.y2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ffffff';
+        ctx.lineWidth = Math.max(2, b.width * 0.35 * b.life);
+        ctx.stroke();
+        ctx.restore();
+        b.life -= 0.04;
+      });
+
+      // 绘制飞行物（导弹、魔法车、毒花粉团、龙炎）
+      projectiles = projectiles.filter(p => p.t < 1);
+      projectiles.forEach(p => {
+        p.t += p.speed;
+        const cx = p.x1 + (p.x2 - p.x1) * p.t;
+        const cy = p.y1 + (p.y2 - p.y1) * p.t - Math.sin(p.t * Math.PI) * p.arc;
+        ctx.save();
+        ctx.font = `${p.size}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.shadowColor = p.glow;
+        ctx.shadowBlur = 14;
+        ctx.fillText(p.emoji, cx, cy);
+        ctx.restore();
+        spawnParticles(cx, cy, p.glow, 2, 1.5);
+        if (p.t >= 1 && p.onHit) {
+          p.onHit(p.x2, p.y2);
+          p.onHit = null;
+        }
+      });
+
+      // 绘制粒子
+      particles = particles.filter(p => p.life > 0);
+      particles.forEach(p => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      });
+
+      // 全屏闪烁
+      if (screenFlash && screenFlash.alpha > 0) {
+        ctx.save();
+        ctx.fillStyle = screenFlash.color;
+        ctx.globalAlpha = screenFlash.alpha;
+        ctx.fillRect(0, 0, W, H);
+        ctx.restore();
+        screenFlash.alpha -= 0.04;
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    // ====== 3. 核心游戏逻辑 ======
+    let gameMode = 'pvp'; // 'pvp' | 'boss'
+    let state = {};
+    let stunTimer = null;
+    let stunRemaining = 0;
+
+    function addLog(msg) {
+      const box = document.getElementById('logBox');
+      const div = document.createElement('div');
+      div.className = 'log-item';
+      div.innerHTML = msg;
+      box.prepend(div);
+    }
+
+    function initGame(mode = 'pvp') {
+      gameMode = mode;
+      clearStun();
+      state = {
+        over: false,
+        turn: 'blue',
+        blue: { hp: 150, maxHp: 150, shield: false, speedBuff: false, trap: false, dmgDealt: 0 },
+        red: { hp: 150, maxHp: 150, pollenCd: 0, dmgDealt: 0 },
+        boss: { hp: 260, maxHp: 260, stunned: false }
+      };
+
+      document.getElementById('btnModePvp').classList.toggle('active', mode === 'pvp');
+      document.getElementById('btnModeBoss').classList.toggle('active', mode === 'boss');
+      document.getElementById('bossBar').classList.toggle('show', mode === 'boss');
+      document.getElementById('logBox').innerHTML = '';
+      closeModal();
+
+      if (mode === 'pvp') {
+        addLog('⚔️ 红蓝 2v2 原创手绘大乱斗开始！蓝队（基地+哪吒）VS 红队（火箭+花灵）！');
+      } else {
+        addLog('🐉 隐藏合作模式开启！强化大白龙闯入竞技场，红蓝 4 位小画家立刻联手出招打败它！');
+      }
+      updateUI();
+      resizeCanvas();
+    }
+
+    function clearStun() {
+      if (stunTimer) { clearInterval(stunTimer); stunTimer = null; }
+      stunRemaining = 0;
+      document.getElementById('bluePoisonOverlay').classList.remove('show');
+      document.getElementById('bluePanel').classList.remove('stunned');
+      document.getElementById('stunBarWrap').classList.remove('show');
+    }
+
+    function startFiveSecondPollenStun() {
+      clearStun();
+      stunRemaining = 5.0;
+      document.getElementById('bluePoisonOverlay').classList.add('show');
+      document.getElementById('bluePanel').classList.add('stunned');
+      document.getElementById('stunBarWrap').classList.add('show');
+
+      const start = Date.now();
+      stunTimer = setInterval(() => {
+        const elapsed = (Date.now() - start) / 1000;
+        stunRemaining = Math.max(0, 5.0 - elapsed);
+        const txt = stunRemaining.toFixed(1) + 's';
+        document.getElementById('bluePoisonClock').textContent = txt;
+        document.getElementById('stunSec').textContent = txt;
+        document.getElementById('stunFill').style.width = `${(stunRemaining / 5.0) * 100}%`;
+
+        if (stunRemaining <= 0) {
+          clearStun();
+          if (!state.over) {
+            addLog('✨ 5 秒已过！蓝队甩掉毒花粉恢复清醒啦！');
+            updateUI();
+          }
+        }
+      }, 80);
+    }
+
+    function triggerShake(panelId) {
+      const el = document.getElementById(panelId);
+      if (!el) return;
+      el.classList.remove('shake');
+      void el.offsetWidth;
+      el.classList.add('shake');
+    }
+
+    function castSkill(team, skill) {
+      if (state.over) return;
+      if (team !== state.turn) return;
+      if (team === 'blue' && stunRemaining > 0) return;
+
+      const W = canvas.width, H = canvas.height;
+      const isBoss = gameMode === 'boss';
+      const targetX = isBoss ? W * 0.78 : (team === 'blue' ? W * 0.76 : W * 0.24);
+      const targetY = H * 0.45;
+      const startX = isBoss ? (team === 'blue' ? W * 0.2 : W * 0.35) : (team === 'blue' ? W * 0.26 : W * 0.74);
+      const startY = H * 0.42;
+
+      let extraTurn = false;
+
+      // ====== 蓝队技能 ======
+      if (team === 'blue') {
+        if (skill === 'speed') {
+          playSound('speed');
+          state.blue.speedBuff = true;
+          heroDash.blue = 36;
+          spawnParticles(startX, startY + 40, '#ff9800', 32, 5);
+          spawnFloatingText('🔥 风火轮加速！再出1招！', 'blue', '#ffd54f');
+          addLog('🔥 【蓝队·哪吒】踩亮风火轮！移速暴涨，下发宝剑暴击，并立刻获得连击机会！');
+          extraTurn = true;
+        } else if (skill === 'sword') {
+          playSound('sword');
+          heroDash.blue = 75;
+          const isBoost = state.blue.speedBuff;
+          state.blue.speedBuff = false;
+          const dmg = isBoost ? 36 : 22;
+          beams.push({ x1: startX, y1: startY, x2: targetX, y2: targetY, color: isBoost ? '#ff9800' : '#4fc3f7', width: isBoost ? 22 : 14, life: 1 });
+          applyDamage(isBoss ? 'boss' : 'red', dmg, 'blue', isBoost ? '⚡ 风火轮极速连刺暴击' : '🗡️ 疾风宝剑突刺');
+        } else if (skill === 'shield') {
+          playSound('shield');
+          state.blue.shield = true;
+          spawnParticles(startX, startY, '#4fc3f7', 28, 4);
+          spawnFloatingText('🛡️ 菱形大盾展开！', 'blue', '#81d4fa');
+          addLog('🛡️ 【蓝队·哪吒】举起菱形能量大盾！能抵挡下次 70% 伤害并免疫 5 秒毒花粉！');
+        } else if (skill === 'laser') {
+          playSound('laser');
+          state.blue.trap = true;
+          beams.push({ x1: W * 0.14, y1: H * 0.62, x2: targetX, y2: targetY, color: '#00e5ff', width: 18, life: 1 });
+          beams.push({ x1: W * 0.14, y1: H * 0.56, x2: targetX, y2: targetY + 20, color: '#29b6f6', width: 12, life: 1 });
+          applyDamage(isBoss ? 'boss' : 'red', 24, 'blue', '⚡ 激光基地扫射 + 埋下隐藏陷阱');
+        }
+      }
+
+      // ====== 红队技能 ======
+      if (team === 'red') {
+        if (state.red.pollenCd > 0 && skill === 'pollen') return;
+
+        if (skill === 'pollen') {
+          playSound('pollen');
+          heroDash.red = 52;
+          state.red.pollenCd = 2;
+          screenFlash = { color: '#f06292', alpha: 0.32 };
+          spawnParticles(targetX, targetY, '#f48fb1', 45, 6);
+          spawnParticles(targetX, targetY, '#ce93d8', 35, 5);
+
+          if (isBoss) {
+            state.boss.stunned = true;
+            applyDamage('boss', 24, 'red', '🌸 花灵5秒迷幻毒花粉（大白龙眩晕！）');
+            extraTurn = true;
+          } else if (state.blue.shield) {
+            state.blue.shield = false;
+            spawnFloatingText('🛡️ 盾牌挡住了毒花粉！', 'blue', '#81d4fa');
+            addLog('🌸 【红队·花灵】释放漫天毒花粉，但被哪吒的【菱形大盾】完美挡下！蓝队只受 -6 擦伤，没有被定身！');
+            state.blue.hp = Math.max(0, state.blue.hp - 6);
+            state.red.dmgDealt += 6;
+          } else {
+            applyDamage('blue', 18, 'red', '🌸 花灵释放【5秒迷幻毒花粉】');
+            startFiveSecondPollenStun();
+            addLog('😵‍💫 蓝队中了毒花粉，5秒内失去攻击能力！红队趁机获得 1 次免费连击！');
+            extraTurn = true;
+          }
+        } else if (skill === 'missile') {
+          playSound('missile');
+          for (let i = 0; i < 4; i++) {
+            setTimeout(() => {
+              projectiles.push({
+                x1: startX, y1: startY + (i - 1.5) * 20,
+                x2: targetX, y2: targetY + (Math.random() - 0.5) * 40,
+                t: 0, speed: 0.06, arc: 38 + i * 10, emoji: '🚀', size: 28, glow: '#ff5722',
+                onHit: i === 3 ? (hx, hy) => {
+                  spawnParticles(hx, hy, '#ff7043', 36, 6);
+                  screenFlash = { color: '#ff5722', alpha: 0.22 };
+                } : null
+              });
+            }, i * 95);
+          }
+          applyDamage(isBoss ? 'boss' : 'blue', 26, 'red', '🔴 按下火箭大按钮！发射 4 枚导弹齐射');
+        } else if (skill === 'car') {
+          playSound('car');
+          projectiles.push({
+            x1: startX, y1: H * 0.72, x2: targetX, y2: H * 0.68,
+            t: 0, speed: 0.055, arc: 12, emoji: '🏎️', size: 32, glow: '#ab47bc',
+            onHit: (hx, hy) => spawnParticles(hx, hy, '#ab47bc', 26, 5)
+          });
+
+          if (!isBoss && state.blue.trap) {
+            state.blue.trap = false;
+            playSound('laser');
+            spawnFloatingText('⚠️ 掉进陷阱！遭激光反击 -20！', 'red', '#00e5ff');
+            state.red.hp = Math.max(0, state.red.hp - 20);
+            state.blue.dmgDealt += 20;
+            triggerShake('redPanel');
+            addLog('🕳️ 哈哈精彩反转！红队【魔法战车】冲进蓝队基地时掉进了【隐藏陷阱】，触发蓝色激光反击 -20 血！但战车也撞掉了蓝队 -18 血！');
+            applyDamage('blue', 18, 'red', '🚗 法师魔法战车冲撞', true);
+          } else {
+            if (!isBoss && state.blue.shield) {
+              state.blue.shield = false;
+              addLog('💥 【红队·法师魔法战车】强力冲锋，直接撞碎了蓝队的菱形大盾！');
+            }
+            applyDamage(isBoss ? 'boss' : 'blue', 24, 'red', '🚗 法师操控魔法战车冲锋');
+          }
+        } else if (skill === 'party') {
+          playSound('heal');
+          const heal = 26;
+          if (isBoss) {
+            state.blue.hp = Math.min(state.blue.maxHp, state.blue.hp + heal);
+            state.red.hp = Math.min(state.red.maxHp, state.red.hp + heal);
+            spawnParticles(W * 0.25, H * 0.5, '#66bb6a', 34, 5);
+            spawnFloatingText(`☀️🌧️ 全队跳舞吃饭 +${heal}血！`, 'center', '#a5d6a7');
+            addLog(`☀️🌧️ 【红队·太阳雨火箭】楼上跳舞+楼下吃饭！红蓝全员恢复 +${heal} 生命值！`);
+          } else {
+            state.red.hp = Math.min(state.red.maxHp, state.red.hp + heal);
+            spawnParticles(startX, startY, '#66bb6a', 32, 5);
+            spawnFloatingText(`☀️🌧️ 跳舞吃饭 +${heal} 血！`, 'red', '#a5d6a7');
+            addLog(`☀️🌧️ 【红队·太阳雨火箭】天降太阳雨，楼上跳舞楼下吃饭，红队开心地恢复了 +${heal} 生命值！`);
+          }
+        }
+      }
+
+      // 检查胜负
+      if (checkGameOver()) return;
+
+      // 冷却递减与回合切换
+      if (!extraTurn) {
+        if (team === 'red' && state.red.pollenCd > 0 && skill !== 'pollen') {
+          state.red.pollenCd--;
+        }
+        if (isBoss) {
+          if (team === 'blue') {
+            state.turn = 'red';
+          } else {
+            // 红队打完后，大白龙 Boss 反击！
+            state.turn = 'boss';
+            updateUI();
+            setTimeout(bossTurn, 950);
+            return;
+          }
+        } else {
+          state.turn = team === 'blue' ? 'red' : 'blue';
+        }
+      }
+      updateUI();
+    }
+
+    function applyDamage(target, baseDmg, attackerTeam, label, silentLog = false) {
+      let dmg = baseDmg;
+      const W = canvas.width, H = canvas.height;
+
+      if (target === 'blue') {
+        if (state.blue.shield) {
+          state.blue.shield = false;
+          dmg = Math.round(baseDmg * 0.3);
+          spawnFloatingText(`🛡️ 格挡！仅 -${dmg}`, 'blue', '#81d4fa');
+          if (!silentLog) addLog(`🛡️ ${label}被蓝队【菱形大盾】成功挡住大部分威力，仅造成 -${dmg} 伤害！`);
+        } else {
+          spawnFloatingText(`-${dmg}`, 'blue', '#ff5252');
+          if (!silentLog) addLog(`💥 ${label}，对蓝队造成 <strong>-${dmg}</strong> 点伤害！`);
+        }
+        state.blue.hp = Math.max(0, state.blue.hp - dmg);
+        state.red.dmgDealt += dmg;
+        triggerShake('bluePanel');
+        spawnParticles(W * 0.24, H * 0.45, '#ff8a80', 24, 5);
+      } else if (target === 'red') {
+        spawnFloatingText(`-${dmg}`, 'red', '#4fc3f7');
+        if (!silentLog) addLog(`💥 ${label}，对红队造成 <strong>-${dmg}</strong> 点伤害！`);
+        state.red.hp = Math.max(0, state.red.hp - dmg);
+        state.blue.dmgDealt += dmg;
+        triggerShake('redPanel');
+        spawnParticles(W * 0.76, H * 0.45, '#4fc3f7', 24, 5);
+      } else if (target === 'boss') {
+        spawnFloatingText(`-${dmg}`, 'center', '#ffd54f');
+        if (!silentLog) addLog(`🔥 ${label}，重创强化大白龙 <strong>-${dmg}</strong> 血！`);
+        state.boss.hp = Math.max(0, state.boss.hp - dmg);
+        state[attackerTeam].dmgDealt += dmg;
+        spawnParticles(W * 0.78, H * 0.42, '#ffd54f', 32, 6);
+      }
+    }
+
+    function bossTurn() {
+      if (state.over) return;
+      const W = canvas.width, H = canvas.height;
+      if (state.boss.stunned) {
+        state.boss.stunned = false;
+        spawnFloatingText('🌸 白龙中毒眩晕！跳过攻击！', 'center', '#f48fb1');
+        addLog('🌸 强化大白龙中了花灵的 5 秒毒花粉，晕头转向放不出大招！轮到蓝队继续猛攻！');
+        state.turn = 'blue';
+        updateUI();
+        return;
+      }
+
+      playSound('roar');
+      heroDash.boss = 55;
+      screenFlash = { color: '#e040fb', alpha: 0.25 };
+      const dmg = 22;
+      beams.push({ x1: W * 0.75, y1: H * 0.4, x2: W * 0.22, y2: H * 0.45, color: '#e040fb', width: 22, life: 1 });
+      const actualBlue = state.blue.shield ? Math.round(dmg * 0.3) : dmg;
+      if (state.blue.shield) state.blue.shield = false;
+      state.blue.hp = Math.max(0, state.blue.hp - actualBlue);
+      state.red.hp = Math.max(0, state.red.hp - dmg);
+      triggerShake('bluePanel');
+      triggerShake('redPanel');
+      spawnFloatingText(`🐉 龙焰横扫 -${dmg}！`, 'blue', '#e040fb');
+      addLog(`🐉 强化大白龙怒吼喷出冰蓝雷电波！蓝队 -${actualBlue} 血，红队 -${dmg} 血！快反击！`);
+
+      if (checkGameOver()) return;
+      state.turn = 'blue';
+      updateUI();
+    }
+
+    function checkGameOver() {
+      if (gameMode === 'pvp') {
+        if (state.blue.hp <= 0 || state.red.hp <= 0) {
+          state.over = true;
+          clearStun();
+          updateUI();
+          playSound('win');
+          const winner = state.red.hp <= 0 ? 'blue' : 'red';
+          showAwards(winner);
+          return true;
+        }
+      } else {
+        if (state.boss.hp <= 0) {
+          state.over = true;
+          updateUI();
+          playSound('win');
+          showAwards('coop-win');
+          return true;
+        }
+        if (state.blue.hp <= 0 && state.red.hp <= 0) {
+          state.over = true;
+          updateUI();
+          showAwards('coop-retry');
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function updateUI() {
+      // 血条
+      document.getElementById('blueHpText').textContent = `${state.blue.hp} / ${state.blue.maxHp}`;
+      document.getElementById('blueHpBar').style.width = `${(state.blue.hp / state.blue.maxHp) * 100}%`;
+      document.getElementById('redHpText').textContent = `${state.red.hp} / ${state.red.maxHp}`;
+      document.getElementById('redHpBar').style.width = `${(state.red.hp / state.red.maxHp) * 100}%`;
+      document.getElementById('bossHpText').textContent = `${state.boss.hp} / ${state.boss.maxHp}`;
+      document.getElementById('bossHpBar').style.width = `${(state.boss.hp / state.boss.maxHp) * 100}%`;
+
+      // Buff 徽章
+      const bBuffs = [];
+      if (state.blue.shield) bBuffs.push('<span class="buff shield">🛡️ 菱形大盾生效</span>');
+      if (state.blue.speedBuff) bBuffs.push('<span class="buff speed">🔥 风火轮极速中</span>');
+      if (state.blue.trap) bBuffs.push('<span class="buff trap">🕸️ 隐藏陷阱已埋好</span>');
+      document.getElementById('blueBuffs').innerHTML = bBuffs.join('') || '<span class="buff">⚡ 全员蓄势待发</span>';
+
+      const rBuffs = [];
+      if (state.red.pollenCd > 0) rBuffs.push(`<span class="buff">🌸 毒花粉冷却：${state.red.pollenCd} 回合</span>`);
+      else rBuffs.push('<span class="buff rain">🌸 5秒毒花粉已就绪！</span>');
+      rBuffs.push('<span class="buff rain">☀️🌧️ 太阳雨领域</span>');
+      document.getElementById('redBuffs').innerHTML = rBuffs.join('');
+
+      // 冷却标签
+      document.getElementById('pollenCdTag').textContent = state.red.pollenCd > 0 ? `冷却 ${state.red.pollenCd} 回合` : '花灵 · 控场';
+
+      // 按钮可用状态
+      const blueCan = !state.over && state.turn === 'blue' && stunRemaining <= 0;
+      const redCan = !state.over && state.turn === 'red';
+      document.querySelectorAll('#bluePanel .skill-btn').forEach(b => b.disabled = !blueCan);
+      document.querySelectorAll('#redPanel .skill-btn').forEach(b => b.disabled = !redCan);
+      if (redCan && state.red.pollenCd > 0) {
+        document.getElementById('rSkillPollen').disabled = true;
+      }
+
+      document.getElementById('bluePanel').classList.toggle('active-turn', state.turn === 'blue');
+      document.getElementById('redPanel').classList.toggle('active-turn', state.turn === 'red');
+
+      // 横幅
+      const banner = document.getElementById('turnBanner');
+      const txt = document.getElementById('bannerText');
+      banner.className = 'banner';
+      if (stunRemaining > 0) {
+        banner.classList.add('turn-poison');
+        txt.textContent = '🌸 蓝队中了花灵 5 秒毒花粉！红队趁现在点击追击！';
+      } else if (state.turn === 'blue') {
+        banner.classList.add('turn-blue');
+        txt.textContent = gameMode === 'boss'
+          ? '💙 合作进攻！请蓝队（哪吒 / 激光基地）点击攻击强化白龙！'
+          : '💙 轮到蓝队出招！请蓝队两位小画家选一个技能！';
+      } else if (state.turn === 'red') {
+        banner.classList.add('turn-red');
+        txt.textContent = gameMode === 'boss'
+          ? '❤️ 合作进攻！请红队（花灵 / 火箭堡垒）点击攻击强化白龙！'
+          : '❤️ 轮到红队出招！请红队两位小画家选一个技能！';
+      } else {
+        banner.classList.add('turn-boss');
+        txt.textContent = '🐉 小心！强化大白龙正在蓄力反击！';
+      }
+    }
+
+    // ====== 4. 原画大图预览 & 4人全员颁奖盛典 ======
+    function previewArt(src, title, desc) {
+      const card = document.getElementById('modalCard');
+      card.innerHTML = `
+        <h2 style="margin:0 0 8px;color:#ffd54f;">🎨 ${title}</h2>
+        <p style="margin:0 0 12px;color:#cbd5e1;font-size:14px;">${desc}</p>
+        <img src="${src}" style="max-width:100%;max-height:56vh;border-radius:16px;border:3px solid #fff;background:#fff;" />
+        <div style="margin-top:16px;">
+          <button class="mode-btn active" style="padding:10px 26px;font-size:15px;" onclick="closeModal()">回到战场 ⚔️</button>
+        </div>
+      `;
+      document.getElementById('modalMask').classList.add('show');
+    }
+
+    function showAwards(result) {
+      const card = document.getElementById('modalCard');
+      let headline = '', sub = '';
+      if (result === 'blue') {
+        headline = '🏆 蓝队荣获本局冠军！四位小画家全员封神！';
+        sub = '蓝队的激光陷阱与风火轮哪吒太猛啦！红队的毒花粉和火箭导弹也超级精彩！';
+      } else if (result === 'red') {
+        headline = '🏆 红队荣获本局冠军！四位小画家全员封神！';
+        sub = '红队的 5 秒毒花粉和太阳雨火箭太厉害啦！蓝队的哪吒大盾与激光陷阱同样超帅！';
+      } else if (result === 'coop-win') {
+        headline = '🎉 终极胜利！红蓝 4 位小画家联手打败了强化大白龙！';
+        sub = '团结力量大！激光阵、风火轮、5秒毒花粉、火箭导弹四合一大招太震撼啦！';
+      } else {
+        headline = '💪 差一点就打败强化大白龙啦！再来一局！';
+        sub = '记得让花灵用 5 秒毒花粉控住白龙、火箭太阳雨及时给大家补血哦！';
+      }
+
+      card.innerHTML = `
+        <div style="font-size:44px;">🏆✨🎉</div>
+        <h2 style="margin:6px 0;color:#ffd54f;font-size:23px;">${headline}</h2>
+        <p style="margin:0 0 14px;color:#e2e8f0;font-size:14px;">${sub}</p>
+        <div class="award-grid">
+          <div class="award-item">
+            <img src="./img/b_base.jpg" />
+            <div>
+              <div style="font-weight:900;color:#4fc3f7;">🛡️ 最佳机关建筑师</div>
+              <div style="font-size:12px;color:#cbd5e1;">锯齿激光陷阱基地 · 铜墙铁壁！</div>
+            </div>
+          </div>
+          <div class="award-item">
+            <img src="./img/b_hero.jpg" />
+            <div>
+              <div style="font-weight:900;color:#ffd54f;">⚡ 极速闪电大侠奖</div>
+              <div style="font-size:12px;color:#cbd5e1;">风火轮剑盾哪吒 · 攻守全能！</div>
+            </div>
+          </div>
+          <div class="award-item">
+            <img src="./img/r_base.jpg" />
+            <div>
+              <div style="font-weight:900;color:#ff8a80;">🚀 超级脑洞司令奖</div>
+              <div style="font-size:12px;color:#cbd5e1;">太阳雨火箭堡垒 · 导弹跳舞两不误！</div>
+            </div>
+          </div>
+          <div class="award-item">
+            <img src="./img/r_hero.jpg" />
+            <div>
+              <div style="font-weight:900;color:#f48fb1;">🌸 梦幻魔法控场王</div>
+              <div style="font-size:12px;color:#cbd5e1;">古风花灵少女 · 5秒花粉绝杀！</div>
+            </div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:14px;">
+          <button class="mode-btn active" style="padding:11px 22px;font-size:15px;" onclick="initGame('pvp')">⚔️ 再来一局红蓝对抗</button>
+          <button class="mode-btn boss-btn" style="padding:11px 22px;font-size:15px;" onclick="initGame('boss')">🐉 4人联手打大白龙Boss！</button>
+        </div>
+      `;
+      document.getElementById('modalMask').classList.add('show');
+    }
+
+    function closeModal(e) {
+      if (!e || e.target.id === 'modalMask') {
+        document.getElementById('modalMask').classList.remove('show');
+      }
+    }
+
+    // 启动游戏与渲染循环
+    initGame('pvp');
+    requestAnimationFrame(renderLoop);
+  </script>
+</body>
+</html>

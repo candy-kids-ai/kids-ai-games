@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>猫耳侦探与小企鹅：寻找 Miss Li's bag</title>
+  <style>
+    :root {
+      --bg: #fff8ef;
+      --card: #ffffff;
+      --primary: #ff7a6b;
+      --primary-dark: #e65c4f;
+      --secondary: #4db6ac;
+      --accent: #ffb74d;
+      --purple: #9575cd;
+      --text: #3d312a;
+      --muted: #7a6a60;
+      --ok: #43a047;
+      --ok-bg: #e8f5e9;
+      --err: #e53935;
+      --err-bg: #ffebee;
+      --shadow: 0 10px 28px rgba(120, 82, 55, 0.12);
+      --radius: 22px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "PingFang SC", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 15%, rgba(255, 183, 77, 0.22), transparent 36%),
+        radial-gradient(circle at 88% 20%, rgba(77, 182, 172, 0.18), transparent 38%),
+        radial-gradient(circle at 50% 92%, rgba(255, 122, 107, 0.15), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 18px 14px 48px;
+    }
+
+    .app {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    /* 顶部状态栏 */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card);
+      border-radius: 18px;
+      padding: 12px 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+      border: 2px solid #ffe4cc;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 18px;
+      color: var(--primary-dark);
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff3e0;
+      color: #b25c00;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .pill.clues {
+      background: #e0f2f1;
+      color: #00695c;
+    }
+
+    .evidence-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .evidence-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 700;
+      background: #f2ece4;
+      color: #a6988e;
+      border: 2px dashed #dcd0c4;
+      transition: all 0.35s ease;
+    }
+
+    .evidence-chip.found {
+      background: #fff8dc;
+      color: #8d4e00;
+      border: 2px solid #ffb74d;
+      transform: scale(1.04);
+      box-shadow: 0 4px 12px rgba(255, 183, 77, 0.25);
+    }
+
+    /* 主卡片 */
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      border: 2px solid #ffe7d6;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .progress-wrap {
+      height: 10px;
+      background: #f5ebe0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--primary));
+      border-radius: 999px;
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* 角色对话框 */
+    .dialogue {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: #fffaf3;
+      border: 2px solid #ffe0c2;
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .avatar-box {
+      width: 82px;
+      height: 82px;
+      border-radius: 18px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 3px solid var(--accent);
+      background: #ffe8d6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      box-shadow: 0 6px 14px rgba(255, 167, 38, 0.22);
+    }
+
+    .avatar-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .dialogue-text {
+      flex: 1;
+    }
+
+    .speaker {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .en-line {
+      font-size: 19px;
+      font-weight: 800;
+      color: #2b211b;
+      margin: 2px 0 4px;
+      line-height: 1.4;
+    }
+
+    .cn-line {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    /* 语音朗读按钮 */
+    .speak-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      border: none;
+      background: #e0f2f1;
+      color: #00695c;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s, background 0.15s;
+    }
+
+    .speak-btn:hover {
+      background: #b2dfdb;
+      transform: translateY(-1px);
+    }
+
+    .speak-btn:active { transform: scale(0.95); }
+
+    /* 场景配图展示 */
+    .scene-banner {
+      display: flex;
+      gap: 16px;
+      align-items: center;
+      background: linear-gradient(135deg, #fff5eb, #f0faf9);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 18px;
+      border: 1.5px solid #e6dfd5;
+    }
+
+    .scene-thumb {
+      width: 112px;
+      height: 82px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      flex-shrink: 0;
+    }
+
+    .stage-title {
+      font-size: 22px;
+      font-weight: 900;
+      margin: 0 0 6px;
+      color: #362922;
+    }
+
+    .stage-desc {
+      margin: 0;
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+
+    /* 选项按钮 */
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 15px 18px;
+      border-radius: 16px;
+      border: 2px solid #eedfd2;
+      background: #fffdf9;
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #fff5f2;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(255, 122, 107, 0.14);
+    }
+
+    .opt-btn.correct {
+      background: var(--ok-bg);
+      border-color: var(--ok);
+      color: #1b5e20;
+    }
+
+    .opt-btn.wrong {
+      background: var(--err-bg);
+      border-color: var(--err);
+      color: #b71c1c;
+      animation: shake 0.35s ease;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    /* 拼词密码锁 */
+    .spell-area {
+      background: #fdf7f0;
+      border: 2px dashed #f0c9a8;
+      border-radius: 18px;
+      padding: 18px;
+      text-align: center;
+    }
+
+    .clue-word-cn {
+      font-size: 20px;
+      font-weight: 900;
+      color: var(--primary-dark);
+      margin-bottom: 6px;
+    }
+
+    .mnemonic {
+      display: inline-block;
+      background: #fff3cd;
+      color: #7c5200;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 14px;
+    }
+
+    .slots {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 12px 0 18px;
+      min-height: 54px;
+    }
+
+    .slot {
+      min-width: 46px;
+      height: 52px;
+      padding: 0 10px;
+      border-radius: 12px;
+      border: 2.5px solid #d7c3b2;
+      background: #ffffff;
+      font-size: 24px;
+      font-weight: 900;
+      color: #2f241d;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .slot.filled {
+      border-color: var(--secondary);
+      background: #e0f7fa;
+      color: #006064;
+    }
+
+    .slot.space-slot {
+      min-width: 24px;
+      border: none;
+      background: transparent;
+      color: #b8a596;
+      font-size: 14px;
+      cursor: default;
+    }
+
+    .tiles {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .tile {
+      min-width: 48px;
+      height: 50px;
+      padding: 0 14px;
+      border-radius: 14px;
+      border: none;
+      background: linear-gradient(180deg, #ff9a8b, #ff7a6b);
+      color: #fff;
+      font-size: 22px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #d9574a;
+      transition: transform 0.1s, opacity 0.2s;
+    }
+
+    .tile.phrase-tile {
+      font-size: 18px;
+      padding: 0 18px;
+      background: linear-gradient(180deg, #64b5f6, #42a5f5);
+      box-shadow: 0 5px 0 #1e88e5;
+    }
+
+    .tile:active { transform: translateY(3px); box-shadow: 0 2px 0 #d9574a; }
+    .tile:disabled { opacity: 0.28; cursor: default; transform: none; }
+
+    /* 反馈与按钮 */
+    .feedback {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.5;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--ok-bg); color: #1b5e20; border: 1.5px solid #a5d6a7; }
+    .feedback.err { background: var(--err-bg); color: #b71c1c; border: 1.5px solid #ef9a9a; }
+
+    .actions {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 16px;
+      padding: 13px 26px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #ff8a65, #ff5252);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(255, 82, 82, 0.28);
+    }
+
+    .btn-secondary {
+      background: #edf2f7;
+      color: #4a5568;
+    }
+
+    .btn-teal {
+      background: linear-gradient(135deg, #4db6ac, #26a69a);
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(38, 166, 154, 0.26);
+    }
+
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: scale(0.97); }
+
+    /* 首页英雄区 */
+    .hero {
+      text-align: center;
+      padding: 8px 6px 10px;
+    }
+
+    .hero-gallery {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin: 16px 0 20px;
+      flex-wrap: wrap;
+    }
+
+    .hero-frame {
+      width: 170px;
+      background: #fff;
+      border-radius: 18px;
+      padding: 8px 8px 10px;
+      box-shadow: 0 10px 22px rgba(90, 60, 40, 0.14);
+      border: 2px solid #ffe0b2;
+      transform: rotate(-2deg);
+      transition: transform 0.25s;
+    }
+
+    .hero-frame:nth-child(2) { transform: rotate(2.5deg); }
+    .hero-frame:hover { transform: rotate(0deg) scale(1.04); }
+
+    .hero-frame img {
+      width: 100%;
+      height: 170px;
+      object-fit: cover;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .hero-frame span {
+      display: block;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 800;
+      color: #5d4037;
+    }
+
+    /* 证书与词卡 */
+    .cert {
+      background: linear-gradient(135deg, #fffdf5, #fff3e0);
+      border: 4px double #ffb74d;
+      border-radius: 22px;
+      padding: 24px 20px;
+      text-align: center;
+    }
+
+    .word-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 10px;
+      margin-top: 16px;
+      text-align: left;
+    }
+
+    .word-card {
+      background: #fff;
+      border: 1.5px solid #ffe0c2;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .word-card:hover {
+      border-color: var(--primary);
+      transform: translateY(-2px);
+    }
+
+    .word-card .w-en { font-weight: 900; font-size: 15px; color: #2b211b; }
+    .word-card .w-cn { font-size: 12px; color: var(--muted); }
+
+    /* 撒花画布 */
+    #confetti {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    @media (max-width: 600px) {
+      .dialogue { flex-direction: column; text-align: center; }
+      .scene-banner { flex-direction: column; text-align: center; }
+      .en-line { font-size: 17px; }
+      .opt-btn { font-size: 16px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti"></canvas>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">🔍 猫耳侦探英语大冒险 · Unit 8 定制版</div>
+      <div class="stats">
+        <div class="pill">⭐ 侦探星星：<span id="score">0</span></div>
+        <div class="pill clues">📂 进度：<span id="stepLabel">准备出发</span></div>
+      </div>
+    </div>
+
+    <div class="evidence-bar" id="evidenceBar">
+      <div class="evidence-chip" id="ev-rules">📜 图书馆规则</div>
+      <div class="evidence-chip" id="ev-key">🔑 key & watch</div>
+      <div class="evidence-chip" id="ev-label">🏷️ Miss Li's bag 标签</div>
+      <div class="evidence-chip" id="ev-sport">🏀 海滩运动线索</div>
+      <div class="evidence-chip" id="ev-bag">👜 找回 Miss Li's bag</div>
+    </div>
+
+    <div class="card">
+      <div class="progress-wrap">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+      <div id="screen"></div>
+    </div>
+  </div>
+
+  <script>
+    // ====== 语音朗读与轻快音效 ======
+    function speakEn(text) {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      u.lang = 'en-US';
+      u.rate = 0.85;
+      u.pitch = 1.05;
+      const voices = window.speechSynthesis.getVoices();
+      const preferred = voices.find(v => /en-US/i.test(v.lang) && /Google|Samantha|Zira|Aria|Natural/i.test(v.name))
+        || voices.find(v => /en/i.test(v.lang));
+      if (preferred) u.voice = preferred;
+      window.speechSynthesis.speak(u);
+    }
+
+    let audioCtx = null;
+    function playTone(freqs, dur = 0.14) {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        freqs.forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(f, audioCtx.currentTime + idx * 0.09);
+          gain.gain.setValueAtTime(0.12, audioCtx.currentTime + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + idx * 0.09 + dur);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + idx * 0.09);
+          osc.stop(audioCtx.currentTime + idx * 0.09 + dur);
+        });
+      } catch (e) {}
+    }
+
+    const sfx = {
+      ok: () => playTone([523.25, 659.25, 783.99], 0.18),
+      err: () => playTone([260, 210], 0.16),
+      click: () => playTone([440], 0.07),
+      win: () => playTone([523.25, 659.25, 783.99, 1046.5], 0.26)
+    };
+
+    // ====== 撒花特效 ======
+    function launchConfetti() {
+      const canvas = document.getElementById('confetti');
+      const ctx = canvas.getContext('2d');
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      const colors = ['#ff7a6b', '#ffb74d', '#4db6ac', '#9575cd', '#64b5f6', '#ffd54f'];
+      const parts = Array.from({ length: 85 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -20 - Math.random() * 140,
+        r: 4 + Math.random() * 6,
+        dx: (Math.random() - 0.5) * 4,
+        dy: 2.5 + Math.random() * 4,
+        rot: Math.random() * Math.PI * 2,
+        drot: (Math.random() - 0.5) * 0.2,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+      let frame = 0;
+      function draw() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        parts.forEach(p => {
+          p.x += p.dx;
+          p.y += p.dy;
+          p.rot += p.drot;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r);
+          ctx.restore();
+        });
+        frame++;
+        if (frame < 130) requestAnimationFrame(draw);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+      draw();
+    }
+
+    // ====== 角色头像助手 ======
+    const CHARS = {
+      cat: { name: '猫耳小侦探（姐姐原创主角）', img: './img/cat.jpg', fallback: '🐱' },
+      penguin: { name: '打瞌睡小企鹅（侦探搭档）', img: './img/penguin.jpg', fallback: '🐧' }
+    };
+
+    function renderDialogue(who, en, cn) {
+      const c = CHARS[who];
+      const safeEn = en.replace(/'/g, "\\'");
+      return `
+        <div class="dialogue">
+          <div class="avatar-box">
+            <img src="${c.img}" alt="${c.name}" onerror="this.parentElement.innerHTML='${c.fallback}'" />
+          </div>
+          <div class="dialogue-text">
+            <div class="speaker">
+              <span>${c.name}</span>
+              <button class="speak-btn" onclick="speakEn('${safeEn}')">🔊 听英文读音</button>
+            </div>
+            <div class="en-line">${en}</div>
+            <div class="cn-line">${cn}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ====== 关卡题库（紧扣 Unit 8 与姐姐听写易错词） ======
+    const STAGES = [
+      // 关卡 1：Unit 8 图书馆规则抓捕（3道）
+      {
+        type: 'choice',
+        stageName: '第 1 关 · 图书馆规则抓捕 (1/3)',
+        evidence: null,
+        who: 'cat',
+        en: "Shh! Someone is shouting in the reading room!",
+        cn: "嘘！有人在阅览室里大声喊叫！快用 Unit 8 的规则提醒他：",
+        question: "在图书馆里，我们应该对大声说话的同学说哪一句？",
+        options: [
+          { text: "Don't talk in the library.", cn: "不要在图书馆说话。", ok: true },
+          { text: "Don't swim in the library.", cn: "不要在图书馆游泳。", ok: false },
+          { text: "Don't be late for basketball.", cn: "打篮球不要迟到。", ok: false }
+        ],
+        okMsg: "太棒了！Don't talk in the library. 抓获第一条线索：小偷往书架后面跑了！"
+      },
+      {
+        type: 'choice',
+        stageName: '第 1 关 · 图书馆规则抓捕 (2/3)',
+        evidence: null,
+        who: 'penguin',
+        en: "Look! Someone wants to write on the book!",
+        cn: "快看！书桌上留着一串奇怪的字，有人想在书上乱写乱画！",
+        question: "想制止别人“不要在书上写字”，英语怎么说？",
+        options: [
+          { text: "Don't eat in class.", cn: "不要在课堂上吃东西。", ok: false },
+          { text: "Don't write on the book.", cn: "不要在书上写字。", ok: true },
+          { text: "Don't cut in line.", cn: "不要插队。", ok: false }
+        ],
+        okMsg: "聪明极了！Don't write on the book. 书页里夹着一张写着密码的纸条！"
+      },
+      {
+        type: 'choice',
+        stageName: '第 1 关 · 图书馆规则抓捕 (3/3)',
+        evidence: 'ev-rules',
+        who: 'cat',
+        en: "Oh no! There are cake crumbs and trash on the floor!",
+        cn: "糟糕！地上有蛋糕屑和乱扔的垃圾纸团！",
+        question: "看到有人乱扔垃圾，应该立刻喊出哪一条规则？",
+        options: [
+          { text: "Don't litter.", cn: "不要乱扔垃圾。", ok: true },
+          { text: "Don't fight.", cn: "不要打架。", ok: false },
+          { text: "Don't draw on the wall.", cn: "不要在墙上画画。", ok: false }
+        ],
+        okMsg: "第 1 关完美通关！你已集齐【图书馆规则】证物，顺着脚印找到一个密码箱！"
+      },
+
+      // 关卡 2：密码锁拼词（专治 swim / watch / key / umbrella）
+      {
+        type: 'spell',
+        stageName: '第 2 关 · 小企鹅的密码锁 (1/4)',
+        evidence: null,
+        who: 'penguin',
+        en: "I can swim! Unlock the first code with me!",
+        cn: "小企鹅最爱游泳啦！把下面打乱的字母按正确顺序点出来，解开第一个密码：",
+        target: 'swim',
+        cnWord: '游泳（小心别颠倒顺序哦！）',
+        mnemonic: '💡 侦探口诀：s 像弯弯水流，w 像水波浪，i-m 我在游 -> s-w-i-m！',
+        okMsg: "耶！！你把 swim 拼得 100% 完美，再也不会写成 iwsm 啦！"
+      },
+      {
+        type: 'spell',
+        stageName: '第 2 关 · 小企鹅的密码锁 (2/4)',
+        evidence: null,
+        who: 'cat',
+        en: "Inside the box, we found a shiny watch!",
+        cn: "箱子打开了一层，里面闪闪发光的是李老师的【手表】！拼出这个单词：",
+        target: 'watch',
+        cnWord: '手表',
+        mnemonic: '💡 侦探口诀：w 开头张大嘴，w-a-t-c-h（看手表 watch）！',
+        okMsg: "漂亮！watch 拼写完全正确，成功收回证物手表！"
+      },
+      {
+        type: 'spell',
+        stageName: '第 2 关 · 小企鹅的密码锁 (3/4)',
+        evidence: null,
+        who: 'cat',
+        en: "Next clue: a golden key!",
+        cn: "箱子底层还有一把金色【钥匙】，快来拼出它：",
+        target: 'key',
+        cnWord: '钥匙',
+        mnemonic: '💡 侦探口诀：k-e-y，短短三个字母打开密码门！',
+        okMsg: "超快！key 收入囊中！"
+      },
+      {
+        type: 'spell',
+        stageName: '第 2 关 · 小企鹅的密码锁 (4/4)',
+        evidence: 'ev-key',
+        who: 'penguin',
+        en: "It might rain! Don't forget the umbrella!",
+        cn: "外面要下雨啦！最后一件证物是【雨伞】，分成三节拼超简单：",
+        target: 'umbrella',
+        cnWord: '雨伞',
+        mnemonic: '💡 分音节超好记：um - brel - la（中间两个 l 像两根伞骨！）',
+        okMsg: "厉害了大侦探！你一口气解开全部 4 道密码锁，获得【key & watch】证物！"
+      },
+
+      // 关卡 3：火眼金睛修复所有格标签（专治 Miss Li't bag / theit / our scho）
+      {
+        type: 'choice',
+        stageName: '第 3 关 · 糖果屋证物标签找茬 (1/3)',
+        evidence: null,
+        sceneImg: './img/candy.jpg',
+        sceneTitle: '🍬 线索追踪到：姐姐画的《糖·果》屋门口！',
+        sceneDesc: '门口挂着几张被调皮鬼涂改过的英文标签，请选出拼写和空格完全正确的那一张！',
+        who: 'cat',
+        en: "Whose bag is this? Fix the right label!",
+        cn: "这是【李老师的包】！注意“……的”要怎么写，单词间要留空格哦：",
+        question: "下面哪一张“李老师的包”标签完全正确？",
+        options: [
+          { text: "Miss Li't bag", cn: "小心仔细看撇号后面的字母！", ok: false },
+          { text: "MissLi'sbag", cn: "哎呀，单词全挤在一起没空格啦！", ok: false },
+          { text: "Miss Li's bag", cn: "拼写正确 + 's 表示“的” + 空格清晰！", ok: true }
+        ],
+        okMsg: "火眼金睛！牢记：表示“谁的”一定要用 's（撇 s），不是 't，而且单词之间要留空隙！"
+      },
+      {
+        type: 'choice',
+        stageName: '第 3 关 · 糖果屋证物标签找茬 (2/3)',
+        evidence: null,
+        sceneImg: './img/candy.jpg',
+        sceneTitle: '🍬 《糖·果》屋里的第二张线索卡',
+        sceneDesc: '标签提示我们要去【他们的教室】找最后一块拼图！',
+        who: 'penguin',
+        en: "Let's check their classroom!",
+        cn: "快帮小企鹅认出【他们的教室】正确的英文写法：",
+        question: "哪一项是正确的“他们的教室”？",
+        options: [
+          { text: "theit classroom", cn: "仔细看最后一个字母是不是 r？", ok: false },
+          { text: "their classroom", cn: "t-h-e-i-r + 空格 + classroom！", ok: true },
+          { text: "thei classroom", cn: "漏掉了一个字母哦！", ok: false }
+        ],
+        okMsg: "答对啦！their（t-h-e-i-r）就是“他们的”，记牢结尾是 r！"
+      },
+      {
+        type: 'choice',
+        stageName: '第 3 关 · 糖果屋证物标签找茬 (3/3)',
+        evidence: 'ev-label',
+        sceneImg: './img/candy.jpg',
+        sceneTitle: '🍬 《糖·果》屋地图定位成功！',
+        sceneDesc: '地图上标注着【我们的学校】，快来选出正确写法：',
+        who: 'cat',
+        en: "Welcome to our school!",
+        cn: "选出拼写和空格都最工整的【我们的学校】：",
+        question: "哪一项是正确的“我们的学校”？",
+        options: [
+          { text: "our school", cn: "o-u-r + 空格 + s-c-h-o-o-l！", ok: true },
+          { text: "our scho", cn: "school 后面还差两个字母 ol 呢！", ok: false },
+          { text: "ourschool", cn: "两个词贴太紧啦，需要加个小空格！", ok: false }
+        ],
+        okMsg: "太厉害了！三张易错标签全部修复成功，获得【Miss Li's bag 标签】！"
+      },
+
+      // 关卡 4：日落海滩运动词组拼装（强化空格意识与运动词组）
+      {
+        type: 'phrase',
+        stageName: '第 4 关 · 日落海滩运动线索 (1/2)',
+        evidence: null,
+        sceneImg: './img/beach.jpg',
+        sceneTitle: '🌴 来到姐姐画的日落椰树海滩！',
+        sceneDesc: '沙滩上有人正在做运动，按正确顺序点卡片拼出英文词组（会自动帮你隔出漂亮空格！）：',
+        who: 'cat',
+        en: "Can you play basketball with me?",
+        cn: "按正确顺序拼出：【打篮球】",
+        targetWords: ['play', 'basketball'],
+        extraWords: ['eat', 'book'],
+        okMsg: "投篮命中！记住 play 和 basketball 中间一定要留一个空格哦！"
+      },
+      {
+        type: 'phrase',
+        stageName: '第 4 关 · 日落海滩运动线索 (2/2)',
+        evidence: 'ev-sport',
+        sceneImg: './img/beach.jpg',
+        sceneTitle: '🌴 日落海滩最后一道运动线索！',
+        sceneDesc: '再拼出这句校园里超常见的英文规则，就能直达藏包地点！',
+        who: 'penguin',
+        en: "Don't be late for school!",
+        cn: "按正确顺序拼出：【上学不要迟到】",
+        targetWords: ["Don't", 'be', 'late', 'for', 'school'],
+        extraWords: ['swim'],
+        okMsg: "满分通关！Don't be late for school! 获得【海滩运动线索】！"
+      },
+
+      // 关卡 5：终极结案 & Magic Words
+      {
+        type: 'choice',
+        stageName: '第 5 关 · 终极结案！',
+        evidence: 'ev-bag',
+        who: 'penguin',
+        en: "Oops! I used Miss Li's bag as my pillow in their classroom!",
+        cn: "哈哈破案啦！原来是爱打瞌睡的小企鹅不小心把李老师的包叼去当枕头睡着了！小企鹅赶紧把包还给李老师，它应该先说哪句礼貌用语（magic words）？",
+        question: "不小心拿错了别人的东西，最应该说的魔法礼貌用语是？",
+        options: [
+          { text: "I'm sorry.", cn: "对不起。", ok: true },
+          { text: "Don't run in the halls.", cn: "不要在走廊里跑。", ok: false },
+          { text: "It's interesting.", cn: "这很有趣。", ok: false }
+        ],
+        okMsg: "圆满结案！！李老师笑着说没关系，并夸奖猫耳小侦探和小企鹅都是有礼貌的好孩子！"
+      }
+    ];
+
+    // 自由复习词卡数据
+    const WORD_CARDS = [
+      { en: "Don't talk in the library.", cn: "不要在图书馆说话" },
+      { en: "Don't write on the book.", cn: "不要在书上写字" },
+      { en: "Don't eat in class.", cn: "不要在课堂上吃东西" },
+      { en: "Don't be late for school.", cn: "上学不要迟到" },
+      { en: "Don't litter.", cn: "不要乱扔垃圾" },
+      { en: "Be quiet!", cn: "请安静！" },
+      { en: "swim", cn: "游泳（s-w-i-m）" },
+      { en: "watch", cn: "手表（w-a-t-c-h）" },
+      { en: "key", cn: "钥匙" },
+      { en: "umbrella", cn: "雨伞" },
+      { en: "Miss Li's bag", cn: "李老师的包（注意 's）" },
+      { en: "their classroom", cn: "他们的教室（t-h-e-i-r）" },
+      { en: "our school", cn: "我们的学校" },
+      { en: "play basketball", cn: "打篮球（注意空格）" },
+      { en: "play football", cn: "踢足球" },
+      { en: "play ping-pong", cn: "打乒乓球" }
+    ];
+
+    // ====== 游戏状态 ======
+    let currentIdx = -1; // -1 首页，STAGES.length 结案页
+    let score = 0;
+    let foundEvidence = new Set();
+    let spellChosen = [];
+    let spellPool = [];
+    let phraseChosen = [];
+    let phrasePool = [];
+
+    const screen = document.getElementById('screen');
+    const scoreEl = document.getElementById('score');
+    const stepLabelEl = document.getElementById('stepLabel');
+    const progressFill = document.getElementById('progressFill');
+
+    function updateHeader() {
+      scoreEl.textContent = score;
+      foundEvidence.forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('found');
+      });
+      if (currentIdx < 0) {
+        stepLabelEl.textContent = '准备出发';
+        progressFill.style.width = '0%';
+      } else if (currentIdx >= STAGES.length) {
+        stepLabelEl.textContent = '🏆 圆满结案';
+        progressFill.style.width = '100%';
+      } else {
+        stepLabelEl.textContent = `${currentIdx + 1} / ${STAGES.length}`;
+        progressFill.style.width = `${Math.round((currentIdx / STAGES.length) * 100)}%`;
+      }
+    }
+
+    // 首页
+    function renderHome() {
+      currentIdx = -1;
+      updateHeader();
+      screen.innerHTML = `
+        <div class="hero">
+          <div style="font-size:14px;font-weight:800;color:#ff7a6b;letter-spacing:1px;">✨ 四年级专属原创英语破案游戏 ✨</div>
+          <h1 style="margin:8px 0 8px;font-size:28px;color:#362922;">《寻找 Miss Li's bag》</h1>
+          <p style="margin:0 auto;max-width:600px;color:#7a6a60;font-size:15px;line-height:1.6;">
+            今天的主角正是你亲手画的<strong>猫耳小侦探</strong>和<strong>水彩小企鹅</strong>！<br/>
+            在 <strong>our school</strong> 的图书馆里，<strong>Miss Li's bag</strong> 神秘失踪了……<br/>
+            一起闯过 5 道英语侦探关卡，帮李老师找回钥匙、手表、雨伞和包包吧！
+          </p>
+          <div class="hero-gallery">
+            <div class="hero-frame">
+              <img src="./img/cat.jpg" alt="猫耳小侦探" onerror="this.style.display='none'" />
+              <span>🐱 首席侦探：猫耳少女</span>
+            </div>
+            <div class="hero-frame">
+              <img src="./img/penguin.jpg" alt="水彩小企鹅" onerror="this.style.display='none'" />
+              <span>🐧 萌宠搭档：打瞌睡小企鹅</span>
+            </div>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="startGame()">🔍 立即出发破案！</button>
+            <button class="btn btn-teal" onclick="renderWordWall()">🔊 先听一听本关英文词卡</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function startGame() {
+      sfx.ok();
+      score = 0;
+      foundEvidence.clear();
+      document.querySelectorAll('.evidence-chip').forEach(c => c.classList.remove('found'));
+      currentIdx = 0;
+      renderStage();
+    }
+
+    function nextStage() {
+      sfx.click();
+      currentIdx++;
+      if (currentIdx >= STAGES.length) {
+        renderWin();
+      } else {
+        renderStage();
+      }
+    }
+
+    function renderStage() {
+      updateHeader();
+      const s = STAGES[currentIdx];
+      let sceneHtml = '';
+      if (s.sceneImg) {
+        sceneHtml = `
+          <div class="scene-banner">
+            <img class="scene-thumb" src="${s.sceneImg}" alt="场景画作" onerror="this.style.display='none'" />
+            <div>
+              <div style="font-weight:900;font-size:16px;color:#362922;margin-bottom:4px;">${s.sceneTitle}</div>
+              <div style="font-size:13px;color:#6d5c52;">${s.sceneDesc}</div>
+            </div>
+          </div>
+        `;
+      }
+
+      if (s.type === 'choice') {
+        screen.innerHTML = `
+          <div style="font-size:13px;font-weight:800;color:#4db6ac;margin-bottom:8px;">${s.stageName}</div>
+          ${sceneHtml}
+          ${renderDialogue(s.who, s.en, s.cn)}
+          <div style="font-size:16px;font-weight:800;margin-bottom:8px;">❓ ${s.question}</div>
+          <div class="options" id="optBox">
+            ${s.options.map((o, i) => `
+              <button class="opt-btn" id="opt-${i}" onclick="chooseOpt(${i})">
+                <span>${o.text}</span>
+                <span class="speak-btn" onclick="event.stopPropagation();speakEn('${o.text.replace(/'/g, "\\'")}')">🔊</span>
+              </button>
+            `).join('')}
+          </div>
+          <div class="feedback" id="fb"></div>
+          <div class="actions" id="nextAct" style="display:none;">
+            <button class="btn btn-primary" onclick="nextStage()">下一关线索 ➡️</button>
+          </div>
+        `;
+      } else if (s.type === 'spell') {
+        const letters = s.target.split('');
+        // 稳定打乱，保证不与原序完全一样
+        let shuffled = [...letters].sort(() => Math.random() - 0.5);
+        if (shuffled.join('') === s.target && letters.length > 2) {
+          shuffled = [...letters].reverse();
+        }
+        spellPool = shuffled.map((ch, i) => ({ ch, id: i, used: false }));
+        spellChosen = [];
+
+        screen.innerHTML = `
+          <div style="font-size:13px;font-weight:800;color:#4db6ac;margin-bottom:8px;">${s.stageName}</div>
+          ${renderDialogue(s.who, s.en, s.cn)}
+          <div class="spell-area">
+            <div class="clue-word-cn">🔐 密码提示：${s.cnWord}</div>
+            <div class="mnemonic">${s.mnemonic}</div>
+            <div style="margin-bottom:10px;">
+              <button class="speak-btn" onclick="speakEn('${s.target}')">🔊 听单词发音：${s.target.length} 个字母</button>
+            </div>
+            <div class="slots" id="spellSlots"></div>
+            <div class="tiles" id="spellTiles"></div>
+            <div class="actions" style="margin-top:8px;">
+              <button class="btn btn-secondary" onclick="resetSpell()">🔄 重新拼</button>
+              <button class="btn btn-teal" onclick="hintSpell()">💡 提示下一个字母</button>
+            </div>
+          </div>
+          <div class="feedback" id="fb"></div>
+          <div class="actions" id="nextAct" style="display:none;">
+            <button class="btn btn-primary" onclick="nextStage()">解锁下一道密码 ➡️</button>
+          </div>
+        `;
+        renderSpellUI();
+      } else if (s.type === 'phrase') {
+        const all = [...s.targetWords, ...(s.extraWords || [])].sort(() => Math.random() - 0.5);
+        phrasePool = all.map((w, i) => ({ w, id: i, used: false }));
+        phraseChosen = [];
+
+        screen.innerHTML = `
+          <div style="font-size:13px;font-weight:800;color:#4db6ac;margin-bottom:8px;">${s.stageName}</div>
+          ${sceneHtml}
+          ${renderDialogue(s.who, s.en, s.cn)}
+          <div class="spell-area">
+            <div style="font-size:14px;font-weight:700;color:#7a6a60;margin-bottom:10px;">点击下方蓝色词卡，按顺序拼出英文句子（注意单词间都有清晰空格哦）：</div>
+            <div class="slots" id="phraseSlots"></div>
+            <div class="tiles" id="phraseTiles"></div>
+            <div class="actions" style="margin-top:8px;">
+              <button class="btn btn-secondary" onclick="resetPhrase()">🔄 重新排</button>
+              <button class="btn btn-primary" onclick="checkPhrase()">✅ 确认提交</button>
+            </div>
+          </div>
+          <div class="feedback" id="fb"></div>
+          <div class="actions" id="nextAct" style="display:none;">
+            <button class="btn btn-primary" onclick="nextStage()">继续追踪 ➡️</button>
+          </div>
+        `;
+        renderPhraseUI();
+      }
+    }
+
+    // 选择题逻辑
+    function chooseOpt(idx) {
+      const s = STAGES[currentIdx];
+      const o = s.options[idx];
+      const btn = document.getElementById(`opt-${idx}`);
+      const fb = document.getElementById('fb');
+
+      if (o.ok) {
+        sfx.ok();
+        speakEn(o.text);
+        btn.classList.add('correct');
+        document.querySelectorAll('.opt-btn').forEach(b => b.disabled = true);
+        score += 10;
+        if (s.evidence) foundEvidence.add(s.evidence);
+        updateHeader();
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `🎉 ${s.okMsg}`;
+        document.getElementById('nextAct').style.display = 'flex';
+      } else {
+        sfx.err();
+        btn.classList.add('wrong');
+        fb.className = 'feedback show err';
+        fb.innerHTML = `💡 差一点点！再仔细看一眼哦：${o.cn}`;
+        setTimeout(() => btn.classList.remove('wrong'), 450);
+      }
+    }
+
+    // 拼词密码锁逻辑
+    function renderSpellUI() {
+      const s = STAGES[currentIdx];
+      const slotsEl = document.getElementById('spellSlots');
+      const tilesEl = document.getElementById('spellTiles');
+
+      slotsEl.innerHTML = s.target.split('').map((_, i) => {
+        const picked = spellChosen[i];
+        return `<div class="slot ${picked ? 'filled' : ''}" onclick="removeSpell(${i})">${picked ? picked.ch : ''}</div>`;
+      }).join('');
+
+      tilesEl.innerHTML = spellPool.map(t => `
+        <button class="tile" ${t.used ? 'disabled' : ''} onclick="pickSpell(${t.id})">${t.ch}</button>
+      `).join('');
+    }
+
+    function pickSpell(id) {
+      const s = STAGES[currentIdx];
+      if (spellChosen.length >= s.target.length) return;
+      const item = spellPool.find(t => t.id === id);
+      if (!item || item.used) return;
+      sfx.click();
+      item.used = true;
+      spellChosen.push(item);
+      renderSpellUI();
+
+      if (spellChosen.length === s.target.length) {
+        const word = spellChosen.map(x => x.ch).join('');
+        const fb = document.getElementById('fb');
+        if (word === s.target) {
+          sfx.ok();
+          speakEn(s.target);
+          score += 15;
+          if (s.evidence) foundEvidence.add(s.evidence);
+          updateHeader();
+          fb.className = 'feedback show ok';
+          fb.innerHTML = `🔓 密码正确！${s.okMsg}`;
+          document.getElementById('nextAct').style.display = 'flex';
+        } else {
+          sfx.err();
+          fb.className = 'feedback show err';
+          fb.innerHTML = `🤔 拼成 "${word}" 啦！别急，点上面的字母退回去，或者点“提示下一个字母”试试看！`;
+        }
+      }
+    }
+
+    function removeSpell(slotIdx) {
+      if (slotIdx >= spellChosen.length) return;
+      sfx.click();
+      const removed = spellChosen.splice(slotIdx, 1)[0];
+      removed.used = false;
+      renderSpellUI();
+    }
+
+    function resetSpell() {
+      sfx.click();
+      spellPool.forEach(t => t.used = false);
+      spellChosen = [];
+      document.getElementById('fb').className = 'feedback';
+      renderSpellUI();
+    }
+
+    function hintSpell() {
+      const s = STAGES[currentIdx];
+      // 先清空前面拼错的位置
+      let prefixLen = 0;
+      while (prefixLen < spellChosen.length && spellChosen[prefixLen].ch === s.target[prefixLen]) {
+        prefixLen++;
+      }
+      while (spellChosen.length > prefixLen) {
+        const r = spellChosen.pop();
+        r.used = false;
+      }
+      if (prefixLen < s.target.length) {
+        const needCh = s.target[prefixLen];
+        const found = spellPool.find(t => !t.used && t.ch === needCh);
+        if (found) pickSpell(found.id);
+      }
+    }
+
+    // 拼词组逻辑
+    function renderPhraseUI() {
+      const s = STAGES[currentIdx];
+      const slotsEl = document.getElementById('phraseSlots');
+      const tilesEl = document.getElementById('phraseTiles');
+
+      if (phraseChosen.length === 0) {
+        slotsEl.innerHTML = `<div style="color:#b09c8d;font-size:15px;padding:12px;">（请按顺序点击下方单词卡）</div>`;
+      } else {
+        slotsEl.innerHTML = phraseChosen.map((item, idx) => `
+          <div class="slot filled" style="font-size:18px;padding:0 14px;" onclick="removePhrase(${idx})">${item.w}</div>
+        `).join('');
+      }
+
+      tilesEl.innerHTML = phrasePool.map(t => `
+        <button class="tile phrase-tile" ${t.used ? 'disabled' : ''} onclick="pickPhrase(${t.id})">${t.w}</button>
+      `).join('');
+    }
+
+    function pickPhrase(id) {
+      const item = phrasePool.find(t => t.id === id);
+      if (!item || item.used) return;
+      sfx.click();
+      speakEn(item.w);
+      item.used = true;
+      phraseChosen.push(item);
+      renderPhraseUI();
+    }
+
+    function removePhrase(idx) {
+      sfx.click();
+      const removed = phraseChosen.splice(idx, 1)[0];
+      removed.used = false;
+      renderPhraseUI();
+    }
+
+    function resetPhrase() {
+      sfx.click();
+      phrasePool.forEach(t => t.used = false);
+      phraseChosen = [];
+      document.getElementById('fb').className = 'feedback';
+      renderPhraseUI();
+    }
+
+    function checkPhrase() {
+      const s = STAGES[currentIdx];
+      const ans = phraseChosen.map(x => x.w).join(' ');
+      const target = s.targetWords.join(' ');
+      const fb = document.getElementById('fb');
+      if (ans === target) {
+        sfx.ok();
+        speakEn(target);
+        score += 15;
+        if (s.evidence) foundEvidence.add(s.evidence);
+        updateHeader();
+        fb.className = 'feedback show ok';
+        fb.innerHTML = `🌟 太棒了！"${target}" —— ${s.okMsg}`;
+        document.getElementById('nextAct').style.display = 'flex';
+      } else {
+        sfx.err();
+        fb.className = 'feedback show err';
+        fb.innerHTML = `💡 目前拼的是 "${ans || '空的'}"，听一下上面猫耳/企鹅的英文再调整一下顺序哦！`;
+      }
+    }
+
+    // 结案证书页
+    function renderWin() {
+      updateHeader();
+      sfx.win();
+      launchConfetti();
+      speakEn("Congratulations! You are the best English detective!");
+      screen.innerHTML = `
+        <div class="cert">
+          <div style="font-size:44px;margin-bottom:4px;">🏆🔍🎉</div>
+          <h2 style="margin:4px 0 6px;font-size:26px;color:#b25c00;">金牌双语小侦探 · 结案证书</h2>
+          <p style="color:#6d5c52;font-size:15px;margin:0 0 14px;">
+            恭喜四年级小画家 & 首席大侦探，成功找回 <strong>Miss Li's bag</strong>！<br/>
+            本次侦探总得分：<strong style="color:#e65c4f;font-size:22px;">${score} 颗星星 ⭐</strong>
+          </p>
+          <div class="hero-gallery" style="margin:12px 0 18px;">
+            <div class="hero-frame" style="width:140px;">
+              <img src="./img/cat.jpg" style="height:135px;" onerror="this.style.display='none'" />
+              <span>🐱 破案功臣</span>
+            </div>
+            <div class="hero-frame" style="width:140px;">
+              <img src="./img/penguin.jpg" style="height:135px;" onerror="this.style.display='none'" />
+              <span>🐧 认错小企鹅</span>
+            </div>
+          </div>
+          <div style="background:#fff;border-radius:14px;padding:12px 14px;max-width:560px;margin:0 auto;border:1.5px solid #ffe0b2;text-align:left;font-size:14px;line-height:1.7;">
+            <strong>✅ 今日亲手攻克的易错宝藏词：</strong><br/>
+            • 字母顺序：<code>swim</code>（游泳）、<code>watch</code>（手表）、<code>key</code>、<code>umbrella</code><br/>
+            • 所有格与空格：<code>Miss Li's bag</code>、<code>their classroom</code>、<code>our school</code><br/>
+            • 校园规则与礼貌用语：<code>Don't talk in the library.</code>、<code>Don't write on the book.</code>、<code>Don't litter.</code>、<code>I'm sorry.</code>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" onclick="startGame()">🔄 再破一次案</button>
+            <button class="btn btn-teal" onclick="renderWordWall()">🔊 打开自由听读词卡</button>
+          </div>
+        </div>
+      `;
+    }
+
+    // 自由词卡听读模式
+    function renderWordWall() {
+      sfx.click();
+      screen.innerHTML = `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:8px;">
+          <h2 class="stage-title" style="margin:0;">🔊 Unit 8 & 易错词自由点读卡</h2>
+          <button class="btn btn-secondary" style="padding:8px 16px;font-size:14px;" onclick="renderHome()">⬅️ 返回首页</button>
+        </div>
+        <p class="stage-desc">点击任意一张英文卡片，电脑就会慢速朗读标准发音，适合考前 3 分钟磨耳朵跟读！</p>
+        <div class="word-grid">
+          ${WORD_CARDS.map(w => `
+            <div class="word-card" onclick="speakEn('${w.en.replace(/'/g, "\\'")}')">
+              <div>
+                <div class="w-en">${w.en}</div>
+                <div class="w-cn">${w.cn}</div>
+              </div>
+              <span style="font-size:18px;">🔊</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    // 初始化
+    renderHome();
+  </script>
+</body>
+</html>
